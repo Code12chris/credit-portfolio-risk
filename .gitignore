@@ -1,0 +1,17 @@
+# Virtuelle Umgebung
+.venv/
+
+# Python-Cache
+__pycache__/
+*.pyc
+
+# Build-Artefakte von pip install -e
+*.egg-info/
+build/
+
+# Test- und Notebook-Cache
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editor
+.vscode/
