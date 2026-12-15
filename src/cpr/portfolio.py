@@ -18,4 +18,5 @@ class Portfolio:
         """Anzahl der Schuldner."""
         return self.ead.size
 
+
     
