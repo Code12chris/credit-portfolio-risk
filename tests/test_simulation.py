@@ -81,8 +81,10 @@ def test_rho_number_equals_rho_array():
 #    (the 68-95-99.7 rule read the other way round). With k = 4 a correct
 #    simulation fails in about 1 of 16,000 runs: the test is not "flaky"
 #    (passing or failing by chance), also if the seed or N is changed.
-# 4. Real errors (wrong threshold sign, wrong weights) shift the mean by
-#    hundreds of standard errors, so they are still detected at once.
+# 4. Errors that change the default probability (wrong threshold sign,
+#    weights whose squares do not sum to 1) shift the mean by far more
+#    than 4 standard errors. Errors that only change the dependence (e.g.
+#    swapped weights) do NOT change the mean; the rho = 0 test finds them.
 # With the fixed seed the test is deterministic; the tolerance makes sure
 # it stays valid for any other seed.
 # =============================================================================
