@@ -16,9 +16,31 @@ Ergebnis mit dem aufsichtlichen IRB-Kapital vergleichen.
 |---|---|
 | Daten: Download, SQLite-Datenbank, Plausibilitätsprüfungen | fertig |
 | Portfolio-Eingabe und Validierung | fertig |
-| Monte-Carlo-Verlustsimulation, EL / VaR / ES | in Arbeit |
-| Validierung gegen die LHP-Formel | geplant |
+| Monte-Carlo-Verlustsimulation (Vasicek), getestet an Testportfolios | fertig |
+| Risikokennzahlen EL, VaR, ES und UL | fertig |
+| Validierung gegen die LHP-Formel | als Nächstes |
+| Rechnung für das LBBW-Portfolio, Notebook mit Grafiken | geplant |
 | Vergleich mit dem IRB-Kapital, Sensitivität bzgl. der Assetkorrelation | geplant |
+
+## Modell
+
+Jeder Schuldner i hat eine Bonitätsvariable
+
+    A_i = sqrt(rho_i) * Z + sqrt(1 - rho_i) * eps_i
+
+mit der Konjunktur Z (für alle Schuldner gleich) und dem Einzelrisiko eps_i,
+beide standardnormalverteilt und unabhängig. Der Schuldner fällt aus, wenn A_i
+unter der Schwelle Phi^-1(PD_i) liegt. Der Verlust eines Szenarios ist die
+Summe von EAD_i * LGD_i über alle ausgefallenen Schuldner.
+
+| Kennzahl | Bedeutung |
+|---|---|
+| EL | mittlerer Verlust |
+| VaR 99,9 % | Verlust, der nur mit Wahrscheinlichkeit 0,1 % überschritten wird |
+| ES 99,9 % | mittlerer Verlust in den Szenarien ab dem VaR |
+| UL | VaR - EL, durch Eigenkapital zu decken |
+
+Das Niveau 99,9 % entspricht der aufsichtlichen IRB-Formel.
 
 ## Daten
 
@@ -44,6 +66,31 @@ Ein Befund in den Bankdaten ist als Warnung dokumentiert: Im PD-Band
 20 % bis < 30 % (Corporates – Other) meldet die Bank eine durchschnittliche
 PD von 9,14 %.
 
+### Warum drei SQL-Dateien?
+
+Anlegen, Prüfen und Ansehen sind getrennte Aufgaben. So bleibt der Aufbau der
+Datenbank automatisch und reproduzierbar, und die Daten lassen sich jederzeit
+ansehen, ohne etwas zu verändern.
+
+| Datei | Aufgabe | Wird gestartet von |
+|---|---|---|
+| `sql/schema.sql` | **legt** die leeren Tabellen und die View `cr6` **an** | `data.py`, vor dem Laden der Daten |
+| `sql/checks.sql` | **prüft** die geladenen Daten (OK / WARN / FAIL) | `data.py`, nach dem Laden |
+| `sql/explore.sql` | **zeigt** die Daten: Übersicht, Herkunft jedes Werts (Data Lineage), Portfolio je PD-Band | von Hand, z. B. mit einer SQLite-Erweiterung |
+
+`schema.sql` nicht von Hand auf der fertigen Datenbank ausführen: Die Tabellen
+existieren dann schon, und SQLite meldet einen Fehler. Zum Neuaufbau genügt
+`python -m cpr.data`.
+
+## Tests
+
+`pytest` prüft die Rechenlogik an Fällen mit bekanntem Ergebnis, zum Beispiel:
+
+- der mittlere simulierte Verlust entspricht dem EL (Toleranz: 4 Standardfehler)
+- bei rho = 0 ist die Zahl der Ausfälle binomialverteilt
+- bei rho = 1 fallen im homogenen Portfolio alle Schuldner aus oder keiner
+- VaR und ES stimmen mit den Formeln der Normalverteilung überein
+
 ## Ausführen
 
 ```bash
@@ -59,7 +106,11 @@ pytest                            # Unit-Tests
 ```
 data/raw/        Original-Downloads, werden nie verändert
 data/mapping/    Zuordnung Code -> Beschriftung
-sql/             schema.sql (Tabellen, View cr6), checks.sql
-src/cpr/         data.py (Datenbank), portfolio.py (Eingabeprüfung, EL)
-tests/           pytest
+sql/             schema.sql (anlegen), checks.sql (prüfen), explore.sql (ansehen)
+src/cpr/
+  data.py            Datenbank aufbauen und prüfen
+  portfolio.py       Portfolio prüfen, homogenes Testportfolio, EL
+  simulation.py      Monte-Carlo-Verlustsimulation
+  risk_measures.py   EL, VaR, ES, UL, Streuung über Blöcke
+tests/           je eine Testdatei für portfolio, simulation, risk_measures
 ```
