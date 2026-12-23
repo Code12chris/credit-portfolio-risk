@@ -31,8 +31,8 @@ of the official files to the labels of the export:
 How they were created (one-off, then committed)
 -----------------------------------------------
 Every value of the labelled export was searched in the official file.
-A datapoint code was accepted only if it matched the same cell in all
-five exposure classes, which makes the assignment unambiguous.
+A datapoint code was accepted only if it matched in all exposure
+classes that report the cell and no other code was left.
 Column 0080 (maturity) is not mapped: all its values are 2.5 years
 (fixed under F-IRB), so the codes cannot be told apart by value. It is
 not needed for the model.
@@ -40,8 +40,10 @@ not needed for the model.
 How they are verified
 ---------------------
 The view cr6 (sql/schema.sql) shows the exact value next to the rounded
-export value for every cell. sql/checks.sql compares both: a wrong
-mapping would show up as a mismatch.
+export value for every cell, and sql/checks.sql compares both. This
+finds damaged or swapped files. It is no independent proof, because the
+mapping was created by matching values. The sums in checks 3 and 4
+support it as well.
 """
 
 import csv

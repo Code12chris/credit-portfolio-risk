@@ -65,7 +65,10 @@ FROM parts JOIN corp ON corp.col_code = parts.col_code AND corp.row_code = '0180
 
 -- 5) Average PD lies inside its band (Corporates - Other).
 --    Band limits are read from the row name, e.g. '20 to <30' -> [0.20, 0.30).
---    A violation is a WARN: it is the bank's reported figure, we document it.
+--    A violation is a WARN, not a FAIL, because it can be correct: the band
+--    is assigned by the obligor's own PD without guarantees, while the average
+--    is weighted with exposures after credit risk mitigation. A good guarantor
+--    can therefore pull the average below the band (likely, not confirmed).
 WITH bands AS (
     SELECT row_code, row_name, value AS pd,
            CAST(TRIM(SUBSTR(row_name, 1, INSTR(row_name, ' to') - 1)) AS REAL) / 100 AS lower_pd,

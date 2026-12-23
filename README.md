@@ -62,9 +62,12 @@ und führt `sql/checks.sql` aus:
 - die fünf Exposure-Klassen ergeben die Gesamtsummen der Bank
 - die feinsten PD-Bänder plus das Default-Band ergeben die Zwischensumme
 
-Ein Befund in den Bankdaten ist als Warnung dokumentiert: Im PD-Band
-20 % bis < 30 % (Corporates – Other) meldet die Bank eine durchschnittliche
-PD von 9,14 %.
+Eine Auffälligkeit ist als Warnung dokumentiert: Im PD-Band 20 % bis < 30 %
+(Corporates – Other) meldet die Bank eine durchschnittliche PD von 9,14 %.
+Eine wahrscheinliche Erklärung sind Garantien: Das Band richtet sich nach der
+PD des Schuldners ohne Absicherung, der Durchschnitt wird mit den Beträgen
+nach Absicherung gewichtet. Aus den veröffentlichten Daten lässt sich das
+nicht sicher bestätigen.
 
 ### Warum drei SQL-Dateien?
 
