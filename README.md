@@ -18,7 +18,8 @@ Ergebnis mit dem aufsichtlichen IRB-Kapital vergleichen.
 | Portfolio-Eingabe und Validierung | fertig |
 | Monte-Carlo-Verlustsimulation (Vasicek), getestet an Testportfolios | fertig |
 | Risikokennzahlen EL, VaR, ES und UL | fertig |
-| Validierung gegen die LHP-Formel | als Nächstes |
+| Validierung gegen die exakte LHP-Formel | fertig |
+| Aufsichtliche IRB-Formel | als Nächstes |
 | Rechnung für das LBBW-Portfolio, Notebook mit Grafiken | geplant |
 | Vergleich mit dem IRB-Kapital, Sensitivität bzgl. der Assetkorrelation | geplant |
 
@@ -41,6 +42,23 @@ Summe von EAD_i * LGD_i über alle ausgefallenen Schuldner.
 | UL | VaR - EL, durch Eigenkapital zu decken |
 
 Das Niveau 99,9 % entspricht der aufsichtlichen IRB-Formel.
+
+### Validierung gegen die exakte Formel
+
+Für sehr viele gleiche Schuldner (Large Homogeneous Portfolio, LHP) mittelt
+sich das Einzelrisiko weg, und die Ausfallquote hängt nur noch von der
+Konjunktur Z ab. Ihre Verteilung ist dann exakt bekannt (`analytic.py`) und
+dient als Maßstab für die Simulation.
+
+Ergebnis mit PD = 5 %, rho = 0,2 und 20.000 Szenarien: Bei 1.000 Schuldnern
+stimmen Simulation und Formel im Rahmen des Simulationsfehlers überein.
+
+| | Simulation | Formel |
+|---|---|---|
+| VaR 99 % der Ausfallquote | 24,6 % | 25,0 % |
+
+Größte Abweichung der Verteilungsfunktion an fünf Stellen (50 bis 99 %):
+0,5 Prozentpunkte bei 1.000 Schuldnern, 9,6 bei nur 20 Schuldnern.
 
 ## Daten
 
@@ -93,6 +111,8 @@ existieren dann schon, und SQLite meldet einen Fehler. Zum Neuaufbau genügt
 - bei rho = 0 ist die Zahl der Ausfälle binomialverteilt
 - bei rho = 1 fallen im homogenen Portfolio alle Schuldner aus oder keiner
 - VaR und ES stimmen mit den Formeln der Normalverteilung überein
+- die simulierte Ausfallquote stimmt bei 1.000 gleichen Schuldnern mit der
+  LHP-Formel überein (Verteilung und VaR), bei 20 Schuldnern noch nicht
 
 ## Ausführen
 
@@ -115,5 +135,6 @@ src/cpr/
   portfolio.py       Portfolio prüfen, homogenes Testportfolio, EL
   simulation.py      Monte-Carlo-Verlustsimulation
   risk_measures.py   EL, VaR, ES, UL, Streuung über Blöcke
-tests/           je eine Testdatei für portfolio, simulation, risk_measures
+  analytic.py        exakte Formeln für sehr große Portfolios (LHP)
+tests/           je eine Testdatei für portfolio, simulation, risk_measures, analytic
 ```
